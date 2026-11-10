@@ -13,8 +13,10 @@
       <select [(ngModel)]="selectedStatus">
         <option value="">All</option>
         <option value="APPLIED">Applied</option>
-        <option value="REJECTED">Rejected</option>
         <option value="SCHEDULED">Scheduled</option>
+        <option value="INTERVIEWING">Interviewing</option>
+        <option value="SELECTED">Selected</option>
+        <option value="REJECTED">Rejected</option>
       </select>
     </div>
 
@@ -25,7 +27,6 @@
     </button>
 
   </div>
-
 
   <!-- Table -->
   <div class="job-table">
@@ -67,7 +68,7 @@
           <td>
             <span
               class="status"
-              [ngClass]="job.status?.toLowerCase()"
+              [ngClass]="job.status | lowercase"
             >
               {{ job.status | enumFormat }}
             </span>
@@ -76,21 +77,16 @@
           <td>
             <button
               class="withdraw-btn"
-              (click)="onWithdraw(job.applyid)"
-            >
+              (click)="onWithdraw(job.applyid)">
               Withdraw
             </button>
           </td>
 
         </tr>
 
-
         <tr *ngIf="filteredAppliedJobs.length === 0">
 
-          <td
-            colspan="6"
-            class="empty-row"
-          >
+          <td colspan="6" class="empty-row">
             No applications found.
           </td>
 
@@ -99,6 +95,31 @@
       </tbody>
 
     </table>
+
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalElements > 0">
+
+    <span>
+      Total Applications: {{ totalElements }}
+    </span>
+
+    <button
+      (click)="previousPage()"
+      [disabled]="pageNo === 1">
+      Previous
+    </button>
+
+    <span>
+      Page {{ pageNo }} of {{ totalPages }}
+    </span>
+
+    <button
+      (click)="nextPage()"
+      [disabled]="pageNo >= totalPages">
+      Next
+    </button>
 
   </div>
 

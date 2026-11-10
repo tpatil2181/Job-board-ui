@@ -18,11 +18,11 @@ import { CandidateProfileEdit } from '../candidate/profile-form/profile-form.com
 })
 export class AuthService {
 
-  // private baseUrl = 'http://localhost:8080';
+  private baseUrl = 'http://localhost:8080';
 
-  // private candidateUrl = 'http://localhost:8080/Hireflow/candidate'
+  private candidateUrl = 'http://localhost:8080/Hireflow/candidate'
 
-  // private employerUrl = 'http://localhost:8080/Hireflow/employer'
+  private employerUrl = 'http://localhost:8080/Hireflow/employer'
 
   // codespace url
   // private baseUrl = 'https://curly-happiness-69gvp65gq79wcr55-8080.app.github.dev';
@@ -32,11 +32,11 @@ export class AuthService {
   // private employerUrl = `${this.baseUrl}/Hireflow/employer`;
 
 
-  private baseUrl = 'https://ancient-incantation-jj5rg675vgj7c57jq-8080.app.github.dev';
+  // private baseUrl = 'https://ancient-incantation-jj5rg675vgj7c57jq-8080.app.github.dev';
 
-  private candidateUrl = `${this.baseUrl}/Hireflow/candidate`;
+  // private candidateUrl = `${this.baseUrl}/Hireflow/candidate`;
 
-  private employerUrl = `${this.baseUrl}/Hireflow/employer`;
+  // private employerUrl = `${this.baseUrl}/Hireflow/employer`;
 
 
 
@@ -497,10 +497,49 @@ export class AuthService {
     return this.http.post(`${this.candidateUrl}/jobApplication`, jobApplication);
   }
 
-  getAppliedJobs(): Observable<AppliedJob[]> {
-    return this.http.get<AppliedJob[]>(`${this.candidateUrl}/allAppliedJobs`);
-    // localhost:8080/Hireflow/candidate/allAppliedJobs
+  // getAppliedJobs(): Observable<AppliedJob[]> {
+  //   return this.http.get<AppliedJob[]>(`${this.candidateUrl}/allAppliedJobs`);
+  //   // localhost:8080/Hireflow/candidate/allAppliedJobs
+  // }
+
+
+//   getAppliedJobs(
+//   status: string,
+//   page: number = 0,
+//   size: number = 10
+// ): Observable<any> {
+
+//   const params = new HttpParams()
+//     .set('status', status)
+//     .set('page', page)
+//     .set('size', size);
+
+//   return this.http.get<any>(
+//     `${this.candidateUrl}/allAppliedJobs`,
+//     { params }
+//   );
+// }
+
+getAppliedJobs(
+  pageNo: number,
+  pageSize: number,
+  status?: string
+): Observable<any> {
+
+  let params = new HttpParams()
+    .set('pageNo', pageNo)
+    .set('pageSize', pageSize);
+
+  if (status) {
+    params = params.set('status', status);
   }
+
+  return this.http.post<any>(
+    `${this.candidateUrl}/allAppliedJobs`,
+    {},
+    { params }
+  );
+}
 
   // viewCndProfileEmplrView(): Observable<AppliedJob[]> {
   //   // return this.http.get<AppliedJob[]>(`${this.candidateUrl}/profileEmpView`);

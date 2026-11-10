@@ -1,14 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
 import { AppliedJob } from '../../Interface/Canditate/candidate';
 import { SharedModule } from '../../pages/shared.module';
 import { ConfirmDialogService } from '../../services/confirm-dialog.service';
 import { AlertService } from '../../services/alert.service.service';
 import { DateFormatePipePipe } from '../../shared/pipes/date-formate-pipe.pipe';
 import { EnumFormatPipe } from '../../shared/pipes/enum-format.pipe';
+
+interface AppliedJobPage {
+  content: AppliedJob[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+  empty: boolean;
+}
 
 @Component({
   selector: 'app-applied-jobs',
@@ -23,78 +33,88 @@ import { EnumFormatPipe } from '../../shared/pipes/enum-format.pipe';
   templateUrl: './applied-jobs.component.html',
   styleUrls: ['./applied-jobs.component.css']
 })
-export class AppliedJobsComponent {
-
-
-  appliedJobs: AppliedJob[] = [];
+export class AppliedJobsComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private router: Router,
     private confirmDialogService: ConfirmDialogService,
     private alertService: AlertService
   ) { }
 
+  selectedStatus: string = '';
+
+  appliedJobs: AppliedJob[] = [];
+  filteredAppliedJobs: AppliedJob[] = [];
+
+  // Pagination
+  pageNo: number = 1;
+  pageSize: number = 5;
+  totalPages: number = 0;
+  totalElements: number = 0;
 
   ngOnInit(): void {
     this.loadAppliedJobs();
   }
 
-  selectedStatus: string = '';
+  // Load applications from backend with pagination and status filter
+  loadAppliedJobs(): void {
 
-  filteredAppliedJobs: any[] = [];
+    const status = this.selectedStatus || undefined;
 
+    this.authService.getAppliedJobs(
+      this.pageNo,
+      this.pageSize,
+      status
+    ).subscribe({
 
-  filterAppliedJobs(): void {
+      next: (response: AppliedJobPage) => {
 
-    if (!this.selectedStatus) {
+        console.log('Complete Response:', response);
 
-      this.filteredAppliedJobs = [...this.appliedJobs];
+        this.appliedJobs = response.content ?? [];
 
-      return;
-    }
-
-    this.filteredAppliedJobs = this.appliedJobs.filter(
-      job => job.status === this.selectedStatus
-    );
-  }
-
-
-  // onWithdraw(ApplyId: number) {
-  //   alert('Withdrawing job application for Application id ' + ApplyId);
-
-  //   // alert('Withdraw clicked for ' + job.jobTitle);
-  // }
-
-
-  trackByJob(_: number, job: AppliedJob): number {
-    return job.applyid;
-  }
-
-
-
-  loadAppliedJobs() {
-    this.authService.getAppliedJobs().subscribe({
-      next: (data: AppliedJob[]) => {
-
-        console.log("Complete Response:", data);
-        console.log("Is Array:", Array.isArray(data));
-
-        this.appliedJobs = data;
-
+        // Backend already filters by status
         this.filteredAppliedJobs = [...this.appliedJobs];
 
-        console.log("Applied Jobs:", this.appliedJobs);
+        this.totalPages = response.totalPages;
+        this.totalElements = response.totalElements;
 
+        console.log('Applied Jobs:', this.appliedJobs);
       },
+
       error: (err) => {
-        console.error(err);
+        console.error('Error loading applied jobs:', err);
+        this.appliedJobs = [];
+        this.filteredAppliedJobs = [];
       }
     });
   }
 
+  // Search using selected status
+  filterAppliedJobs(): void {
+    this.pageNo = 1;
+    this.loadAppliedJobs();
+  }
 
+  // Previous page
+  previousPage(): void {
+    if (this.pageNo > 1) {
+      this.pageNo--;
+      this.loadAppliedJobs();
+    }
+  }
 
+  // Next page
+  nextPage(): void {
+    if (this.pageNo < this.totalPages) {
+      this.pageNo++;
+      this.loadAppliedJobs();
+    }
+  }
+
+  trackByJob(_: number, job: AppliedJob): number {
+    return job.applyid;
+  }
 
   onWithdraw(applicationId: number): void {
 
@@ -161,6 +181,12 @@ export class AppliedJobsComponent {
 
   }
 }
+
+
+
+  
+
+  
 
 
 
