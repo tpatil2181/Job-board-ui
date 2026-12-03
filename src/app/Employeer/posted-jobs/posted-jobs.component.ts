@@ -39,19 +39,30 @@ export class PostedJobsComponent {
 
   filteredPostedJobs: any[] = [];
 
-  filterPostedJobs(): void {
+  currentPage: number = 1;
+pageSize: number = 5;
+totalPages: number = 0;
+totalElements: number = 0;
 
-    if (!this.selectedStatus) {
 
-      this.filteredPostedJobs = [...this.postedJobs];
+filterPostedJobs(): void {
+  this.currentPage = 1;
+  this.loadPostedJobs();
+}
 
-      return;
-    }
+  // filterPostedJobs(): void {
 
-    this.filteredPostedJobs = this.postedJobs.filter(
-      job => job.status === this.selectedStatus
-    );
-  }
+  //   if (!this.selectedStatus) {
+
+  //     this.filteredPostedJobs = [...this.postedJobs];
+
+  //     return;
+  //   }
+
+  //   this.filteredPostedJobs = this.postedJobs.filter(
+  //     job => job.status === this.selectedStatus
+  //   );
+  // }
     
   postedJobs: PostedJob[] = [];
    changeJobStatus: ChangeJobStatus = {
@@ -96,27 +107,91 @@ export class PostedJobsComponent {
     //     });
     //   } 
 
-       loadPostedJobs() {
-          this.authService.getPostedJobs(1).subscribe({
-            next: (data: PostedJob[]) => {
+      //  loadPostedJobs() {
+      //     this.authService.getPostedJobs(1).subscribe({
+      //       next: (data: PostedJob[]) => {
       
-              console.log("Complete Response:", data);
-              console.log("Is Array:", Array.isArray(data));
+      //         console.log("Complete Response:", data);
+      //         console.log("Is Array:", Array.isArray(data));
       
-              this.postedJobs = data;
+      //         this.postedJobs = data;
       
-              this.filteredPostedJobs = [...this.postedJobs];
+      //         this.filteredPostedJobs = [...this.postedJobs];
       
-              console.log("Posted Jobs:", this.postedJobs);
+      //         console.log("Posted Jobs:", this.postedJobs);
       
-            },
-            error: (err) => {
-              console.error(err);
-            }
-          });
+      //       },
+      //       error: (err) => {
+      //         console.error(err);
+      //       }
+      //     });
 
-        }
+      //   }
     
+      loadPostedJobs() {
+  this.authService.getPostedJobs(
+    this.currentPage,
+    this.pageSize,
+    this.selectedStatus
+  ).subscribe({
+    next: (data: any) => {
+
+      console.log("Complete Response:", data);
+
+      this.postedJobs = data.content ?? [];
+      this.filteredPostedJobs = [...this.postedJobs];
+
+      this.totalPages = data.totalPages ?? 0;
+      this.totalElements = data.totalElements ?? 0;
+
+      console.log("Posted Jobs:", this.postedJobs);
+
+    },
+    error: (err) => {
+      console.error(err);
+    }
+  });
+}
+
+// nextPage(): void {
+//   if (this.currentPage < this.totalPages - 1) {
+//     this.currentPage++;
+//     this.loadPostedJobs();
+//   }
+// }
+
+// previousPage(): void {
+//   if (this.currentPage > 0) {
+//     this.currentPage--;
+//     this.loadPostedJobs();
+//   }
+// }
+
+// changePageSize(size: number): void {
+//   this.pageSize = size;
+//   this.currentPage = 0;
+//   this.loadPostedJobs();
+// }
+
+nextPage(): void {
+  if (this.currentPage < this.totalPages) {
+    this.currentPage++;
+    this.loadPostedJobs();
+  }
+}
+
+previousPage(): void {
+  if (this.currentPage > 1) {
+    this.currentPage--;
+    this.loadPostedJobs();
+  }
+}
+
+changePageSize(size: number): void {
+  this.pageSize = size;
+  this.currentPage = 1;
+  this.loadPostedJobs();
+}
 
   updateJob(jobid: number, status: string) {
     this.changeJobStatus.jobId = jobid;
@@ -131,6 +206,8 @@ export class PostedJobsComponent {
         console.log(res);
          this.alertService.success("Job Status Updated Successful ✅");
         // alert('Applied Successful ✅');
+
+         this.loadPostedJobs();
       },
       error: (err) => {
         console.error(err);

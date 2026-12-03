@@ -1,54 +1,118 @@
+
 <div class="jobs-container">
 
     <div class="page-header">
         <h2>My Posted Jobs</h2>
     </div>
 
-    <table>
+    <!-- Filter -->
+    
+<div class="filter-bar">
 
-        <thead>
+<div class="filter-group">
+  <label>Find Posted Jobs</label>
 
-            <tr>
-                <th>Job Title</th>
-                <th>Location</th>
-                <th>Work Mode</th>
-                <th>Experience</th>
-                <th>Applicants</th>
-                <th>Action</th>
-            </tr>
+  <select [(ngModel)]="selectedStatus">
+    <option value="">All</option>
+    <option value="OPEN">Open</option>
+    <option value="CLOSED">Closed</option>
+    <option value="PAUSED">Paused</option>
+  </select>
+</div>
 
-        </thead>
+<button class="search-btn" (click)="filterJobListings()">
+  Search
+</button>
 
-        <tbody>
+</div>
 
-            <tr *ngFor="let job of PostedJob; trackBy: trackByJob  ">
+    <!-- Table -->
+    <div class="job-table">
 
-                <td>{{ job.jobTitle }}</td>
+        <table>
 
-                <td>{{ job.jobLocation }}</td>
+            <thead>
 
-                <td>{{ job.workMode|enumFormat }}</td>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Location</th>
+                    <th>Work Mode</th>
+                    <th>Experience</th>
+                    <th>Applicants</th>
+                    <th>Action</th>
+                </tr>
 
-                <td>{{ job.minExperience }} - {{ job.maxExperience }}</td>
+            </thead>
 
-                <td>{{ job.noOfApplicants }}</td>
+            <tbody>
 
-                <td>
+                <tr
+                    *ngFor="let job of filteredPostedJob; trackBy: trackByJob">
 
-                    <button
-                        class="view-btn"
-                        (click)="viewApplicants(job.jobId)">
+                    <td>{{ job.jobTitle }}</td>
 
-                        View Applicants
+                    <td>{{ job.jobLocation }}</td>
 
-                    </button>
+                    <td>{{ job.workMode | enumFormat }}</td>
 
-                </td>
+                    <td>
+                        {{ job.minExperience }} - {{ job.maxExperience }}
+                    </td>
 
-            </tr>
+                    <td>{{ job.noOfApplicants }}</td>
 
-        </tbody>
+                    <td>
 
-    </table>
+                        <button
+                            class="view-btn"
+                            (click)="viewApplicants(job.jobId)">
+
+                            View Applicants
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                <!-- Empty State -->
+                <tr *ngIf="filteredPostedJob.length === 0">
+
+                    <td colspan="6" class="empty-row">
+                        No posted jobs found.
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalElements > 0">
+
+        <span>
+            Total Posted Jobs: {{ totalElements }}
+        </span>
+
+        <button
+            (click)="previousPage()"
+            [disabled]="pageNo === 1">
+            Previous
+        </button>
+
+        <span>
+            Page {{ pageNo }} of {{ totalPages }}
+        </span>
+
+        <button
+            (click)="nextPage()"
+            [disabled]="pageNo >= totalPages">
+            Next
+        </button>
+
+    </div>
 
 </div>

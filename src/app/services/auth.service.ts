@@ -692,10 +692,31 @@ getAppliedJobs(
   }
 
 
-  getPostedJobs(employerId: number): Observable<PostedJob[]> {
-    return this.http.get<PostedJob[]>(`${this.employerUrl}/AllPostedJobs/${employerId}`);
-    // return this.http.get<PostedJob[]>(`${this.employerNoAuthUrl}/allAppliedJobs/${employerId}`);
+  // getPostedJobs(employerId: number): Observable<PostedJob[]> {
+  //   return this.http.get<PostedJob[]>(`${this.employerUrl}/AllPostedJobs/${employerId}`);
+  //   // return this.http.get<PostedJob[]>(`${this.employerNoAuthUrl}/allAppliedJobs/${employerId}`);
+  // }
+
+  getPostedJobs(
+  pageNo: number,
+  pageSize: number,
+  status?: string
+): Observable<any> {
+
+  let params = new HttpParams()
+    .set('pageNo', pageNo)
+    .set('pageSize', pageSize);
+
+  if (status) {
+    params = params.set('status', status);
   }
+
+  return this.http.post<any>(
+    (`${this.employerUrl}/AllPostedJobs`),
+    {},
+    { params }
+  );
+}
 
   postJob(job: PostJob): Observable<PostJob> {
     return this.http.post<PostJob>(`${this.employerUrl}/postJob`, job);

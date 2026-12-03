@@ -1,3 +1,4 @@
+
 <div class="posted-jobs-container">
 
 <h2>Posted Jobs</h2>
@@ -88,6 +89,56 @@
   </tbody>
 
 </table>
+
+</div>
+
+<!-- Pagination -->
+
+<div class="pagination-container" *ngIf="totalElements > 0">
+
+  <div class="pagination-info">
+    Showing {{ currentPage * pageSize + 1 }}
+    -
+    {{ currentPage * pageSize + filteredPostedJobs.length }}
+    of {{ totalElements }} jobs
+  </div>
+
+  <div class="pagination-controls">
+
+    <button
+      class="pagination-btn"
+      [disabled]="currentPage === 0"
+      (click)="previousPage()">
+      Previous
+    </button>
+
+    <span class="page-number">
+      Page {{ currentPage + 1 }} of {{ totalPages }}
+    </span>
+
+    <button
+      class="pagination-btn"
+      [disabled]="currentPage >= totalPages - 1"
+      (click)="nextPage()">
+      Next
+    </button>
+
+  </div>
+
+  <div class="page-size">
+    <label>Show:</label>
+
+    <select
+      [ngModel]="pageSize"
+      (ngModelChange)="changePageSize($event)">
+
+      <option [ngValue]="5">5</option>
+      <option [ngValue]="10">10</option>
+      <option [ngValue]="20">20</option>
+      <option [ngValue]="50">50</option>
+
+    </select>
+  </div>
 
 </div>
 
