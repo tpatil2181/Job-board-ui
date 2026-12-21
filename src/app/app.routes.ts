@@ -27,6 +27,7 @@ import { EmployerProfileComponent } from './Employeer/employer-profile/employer-
 
 import { authGuard } from './guards/auth.guard';
 import { EmployerSettingComponent } from './Employeer/employer-setting/employer-setting.component';
+import { EmployerCandidateViewComponent } from './Employeer/employer-candidate-view/employer-candidate-view.component';
 
 
 
@@ -113,20 +114,25 @@ export const routes: Routes = [
         component: EmployerSettingComponent,
         canActivate: [authGuard]
       },
-      
+
       {
         path: 'allApplicants/:jobId',
         component: ApplicantListComponent,
         canActivate: [authGuard]
       },
 
-
+      {
+        path: 'empcndview/:cndId',
+        component: EmployerCandidateViewComponent,
+        canActivate: [authGuard]
+      },
 
       {
         path: 'allJob',
         component: AllApplicantWiseJobsComponent,
         canActivate: [authGuard]
-      }
+      },
+
 
     ]
   },

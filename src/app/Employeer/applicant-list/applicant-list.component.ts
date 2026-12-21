@@ -342,11 +342,15 @@ loadApplicants(): void {
     });
   }
 
+  // viewProfile(cndId: number): void {
+
+  //   this.router.navigate(['/employer/candidate', cndId]);
+
+  // }
+
   viewProfile(cndId: number): void {
-
-    this.router.navigate(['/employer/candidate', cndId]);
-
-  }
+  this.router.navigate(['/companyHome/empcndview', cndId]);
+}
 
 
   // =====================================================

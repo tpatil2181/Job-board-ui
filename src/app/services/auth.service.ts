@@ -24,12 +24,6 @@ export class AuthService {
 
   private employerUrl = 'http://localhost:8080/Hireflow/employer'
 
-  // codespace url
-  // private baseUrl = 'https://curly-happiness-69gvp65gq79wcr55-8080.app.github.dev';
-
-  // private candidateUrl = `${this.baseUrl}/Hireflow/candidate`;
-
-  // private employerUrl = `${this.baseUrl}/Hireflow/employer`;
 
 
   // private baseUrl = 'https://ancient-incantation-jj5rg675vgj7c57jq-8080.app.github.dev';
@@ -40,7 +34,15 @@ export class AuthService {
 
 
 
+
+
   // private employerNoAuthUrl ='http://localhost:8080/employer'
+    // codespace url
+  // private baseUrl = 'https://curly-happiness-69gvp65gq79wcr55-8080.app.github.dev';
+
+  // private candidateUrl = `${this.baseUrl}/Hireflow/candidate`;
+
+  // private employerUrl = `${this.baseUrl}/Hireflow/employer`;
 
 
 
@@ -753,6 +755,11 @@ getAppliedJobs(
 
   updateApplicationStatus(request: ChangeCandidateStatus): Observable<any> {
     return this.http.post(`${this.employerUrl}/updateApplicationStatus`, request);
+  }
+
+  getCandidateById(candidateId : number){
+    // return this.http.post
+        return this.http.post<any>(`${this.employerUrl}/getcandidatebyid/${candidateId}`,{});
   }
 
 

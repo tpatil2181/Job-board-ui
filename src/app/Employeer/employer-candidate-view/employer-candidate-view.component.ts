@@ -1,201 +1,244 @@
-// import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 
-// @Component({
-//   selector: 'app-employer-candidate-view',
-//   standalone: true,
-//   imports: [],
-//   templateUrl: './employer-candidate-view.component.html',
-//   styleUrl: './employer-candidate-view.component.css'
-// })
-// export class EmployerCandidateViewComponent {
-// 
-// }
 
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
-export interface TimelineItem {
-  icon: string;
-  title: string;
-  subtitle: string;
-  description?: string;
-  link?: string;
-}
+import { AuthService } from '../../services/auth.service';
+import { AlertService } from '../../services/alert.service.service';
+import { Candidate } from '../../Interface/Canditate/candidate';
+import { EnumFormatPipe } from '../../shared/pipes/enum-format.pipe';
+
+// import { EmployerCandidateService } from './employer-candidate.service';
 
 export interface SkillTag {
   label: string;
   variant: 'blue' | 'gray';
 }
 
-export interface LanguageItem {
-  name: string;
-  level: string;
-}
-
-export interface RecruiterNote {
-  author: string;
-  timestamp: string;
-  text: string;
-}
-
-export type PipelineStage = 'Applied' | 'In Review' | 'Interview' | 'Offer';
-
 @Component({
   selector: 'app-employer-candidate-view',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, EnumFormatPipe],
   templateUrl: './employer-candidate-view.component.html',
   styleUrls: ['./employer-candidate-view.component.css']
 })
-export class EmployerCandidateViewComponent {
+export class EmployerCandidateViewComponent implements OnInit, OnDestroy {
 
-  // ---- candidate summary (read-only for employer) ----
-  name = 'Ananya Kulkarni';
-  role = 'Senior Product Designer';
-  location = 'Pune, Maharashtra';
-  experienceYears = 6;
-  openToWork = true;
-  avatarInitials = 'AK';
-  matchScore = 92;
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private location: Location,
+    private authService: AuthService,
+    // private employerService: EmployerCandidateService,
+    private alertService: AlertService
+  ) { }
 
-  // ---- application context (employer-specific) ----
-  appliedForRole = 'Senior Product Designer';
-  appliedCompany = 'Your Company';
-  appliedDate = 'Applied 3 days ago';
-  pipelineStages: PipelineStage[] = ['Applied', 'In Review', 'Interview', 'Offer'];
-  currentStage: PipelineStage = 'Interview';
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  candidate: Candidate | null = null;
+  candidateId = 0;
 
-  isShortlisted = false;
+  skills: SkillTag[] = [];
+  profileStrength = 0;
+  experienceYears = 0;
+  candidateLocation = '';
+  openToWork = true; // replace with a real field when your Candidate has one
 
-  // ---- contact (revealed to employer only) ----
-  email = 'ananya.k@email.com';
-  phone = '+91 98765 43210';
-  contactRevealed = false;
+  isLoading = true;
+  loadError = '';
 
-  // ---- about (read-only) ----
-  aboutText = `Product designer with 6 years of experience building design systems and
-  end-to-end product experiences for fintech and marketplace platforms. Currently leading design
-  for checkout and onboarding flows, with a focus on accessibility and conversion impact.`;
+  // Image
+  imageUrl: string | null = null;
+  private imageObjectUrl: string | null = null;
 
-  // ---- resume ----
-  resumeFileName = 'Ananya_Kulkarni.pdf';
-  resumeUpdatedLabel = 'Updated 5 days ago';
+  // ---------------------------------------------------------------
+  // Lifecycle
+  // ---------------------------------------------------------------
+  ngOnInit(): void {
+    // Route: /employer/candidate/:candidateId
+    this.candidateId = Number(this.route.snapshot.paramMap.get('cndId'));
+    // console.log("candidateId is :"+this.candidateId);
 
-  // ---- skills (read-only) ----
-  skills: SkillTag[] = [
-    { label: 'UI Design', variant: 'blue' },
-    { label: 'Figma', variant: 'blue' },
-    { label: 'Design Systems', variant: 'blue' },
-    { label: 'User Research', variant: 'gray' },
-    { label: 'Prototyping', variant: 'gray' },
-    { label: 'HTML/CSS', variant: 'gray' }
-  ];
-
-  // ---- experience (read-only) ----
-  experience: TimelineItem[] = [
-    { icon: 'Z', title: 'Senior Product Designer', subtitle: 'Zeta Finance · Bengaluru · Mar 2023 — Present' },
-    { icon: 'M', title: 'Product Designer', subtitle: 'Meesho · Bengaluru · Jul 2020 — Feb 2023' },
-    { icon: 'S', title: 'UI/UX Design Intern', subtitle: 'Swiggy · Bengaluru · Jan 2020 — Jun 2020' }
-  ];
-
-  // ---- education (read-only) ----
-  education: TimelineItem[] = [
-    { icon: '🎓', title: 'B.Des, Communication Design', subtitle: 'National Institute of Design, Ahmedabad · 2016 — 2020' },
-    { icon: '🎓', title: 'Higher Secondary, Science', subtitle: 'Fergusson College, Pune · 2014 — 2016' }
-  ];
-
-  // ---- projects (read-only) ----
-  projects: TimelineItem[] = [
-    {
-      icon: '📁',
-      title: 'Checkout Redesign — Zeta Pay',
-      subtitle: '',
-      description: 'Redesigned the multi-step checkout flow, reducing cart abandonment by 17%.',
-      link: '#'
-    },
-    {
-      icon: '📁',
-      title: 'Seller Onboarding — Meesho',
-      subtitle: '',
-      description: 'Simplified seller KYC and listing flow across web and mobile.',
-      link: '#'
+    if (!this.candidateId) {
+      this.isLoading = false;
+      this.loadError = 'Candidate not found.';
+      return;
     }
-  ];
 
-  // ---- certifications (read-only) ----
-  certifications: TimelineItem[] = [
-    { icon: '🏅', title: 'Certified UX Design Professional', subtitle: 'Google · via Coursera · 2023' },
-    { icon: '🏅', title: 'Design Systems Certification', subtitle: 'Interaction Design Foundation · 2021' }
-  ];
+    this.loadCandidate();
+  }
 
-  // ---- languages (read-only) ----
-  languages: LanguageItem[] = [
-    { name: 'English', level: 'Professional' },
-    { name: 'Hindi', level: 'Native' },
-    { name: 'Marathi', level: 'Native' }
-  ];
-
-  // ---- recruiter notes (employer-only, private to their org) ----
-  notes: RecruiterNote[] = [
-    { author: 'Rohan Mehta', timestamp: '2 days ago', text: 'Strong portfolio, great fit for the checkout redesign project.' }
-  ];
-  newNote = '';
-
-  // ---- toast ----
-  toastMessage = '';
-  private toastTimer: ReturnType<typeof setTimeout> | null = null;
-
-  showToast(message: string): void {
-    this.toastMessage = message;
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
+  ngOnDestroy(): void {
+    if (this.imageObjectUrl) {
+      URL.revokeObjectURL(this.imageObjectUrl);
     }
-    this.toastTimer = setTimeout(() => (this.toastMessage = ''), 2200);
   }
 
-  // ---- employer actions ----
-  toggleShortlist(): void {
-    this.isShortlisted = !this.isShortlisted;
-    this.showToast(this.isShortlisted ? 'Candidate shortlisted' : 'Removed from shortlist');
+  goBack(): void {
+    this.location.back();
   }
 
-  messageCandidate(): void {
-    this.showToast('Opening message thread');
+  // ---------------------------------------------------------------
+  // Load data
+  // ---------------------------------------------------------------
+  private loadCandidate(): void {
+    this.isLoading = true;
+    //  console.log('function called',);
+
+    this.authService.getCandidateById(this.candidateId).subscribe({
+      next: (candidate) => {
+        console.error('function called',);
+        this.candidate = candidate;
+        this.isLoading = false;
+
+        this.skills = this.mapSkills(candidate);
+        this.calculateProfileStrength();
+        this.calculateExperienceYears();
+        this.candidateLocation = this.resolveLocation(candidate);
+        this.loadCandidateImage(candidate?.imageId);
+      },
+      error: (err) => {
+        console.error('Failed to load candidate:', err);
+        this.isLoading = false;
+        this.loadError = 'Could not load this candidate. Try again.';
+      }
+    });
   }
 
-  scheduleInterview(): void {
-    this.showToast('Opening interview scheduler');
+  loadCandidateImage(imageId: number | null | undefined): void {
+    if (this.imageObjectUrl) {
+      URL.revokeObjectURL(this.imageObjectUrl);
+      this.imageObjectUrl = null;
+    }
+
+    this.imageUrl = null;
+
+    if (!imageId) {
+      return;
+    }
+
+    this.authService.getCandidateImage(imageId).subscribe({
+      next: (imageBlob: Blob) => {
+        this.imageObjectUrl = URL.createObjectURL(imageBlob);
+        this.imageUrl = this.imageObjectUrl;
+      },
+      error: (err) => {
+        console.error('Failed to load candidate image:', err);
+        this.imageUrl = null;
+      }
+    });
   }
 
-  rejectCandidate(): void {
-    this.showToast('Candidate marked as rejected');
+  // ---------------------------------------------------------------
+  // Derived profile data
+  // ---------------------------------------------------------------
+  // Adjust this if your Candidate model stores skills under a different field.
+  private mapSkills(candidate: Candidate | null): SkillTag[] {
+    const raw: any[] = (candidate as any)?.skills ?? [];
+
+    return raw
+      .map((s: any, index: number): SkillTag => ({
+        label: typeof s === 'string' ? s : (s?.label ?? s?.skillName ?? s?.skill ?? ''),
+        variant: index < 3 ? 'blue' : 'gray'
+      }))
+      .filter(s => s.label.trim().length > 0);
+  }
+
+  private resolveLocation(candidate: Candidate | null): string {
+    const direct = (candidate as any)?.location;
+    if (direct) {
+      return direct;
+    }
+    const experiences = candidate?.experiences ?? [];
+    return experiences.length ? (experiences[experiences.length - 1].location ?? '') : '';
+  }
+
+  // Sums whole years across experiences (overlapping jobs are counted separately).
+  private calculateExperienceYears(): void {
+    const currentYear = new Date().getFullYear();
+
+    this.experienceYears = (this.candidate?.experiences ?? []).reduce((sum, exp) => {
+      const start = Number(exp.syear);
+      const end = exp.isCurrentCompanny ? currentYear : Number(exp.eyear);
+      return start && end && end >= start ? sum + (end - start) : sum;
+    }, 0);
+  }
+
+  get experienceLabel(): string {
+    return this.experienceYears > 0
+      ? `${this.experienceYears} yrs experience`
+      : 'Less than 1 yr experience';
+  }
+
+  calculateProfileStrength(): void {
+    const fields = [
+      this.candidate?.firstName,
+      this.candidate?.lastName,
+      this.candidate?.contactEmail,
+      this.candidate?.mobNo,
+      this.candidate?.candidateTitle,
+      this.candidate?.candidateAbout,
+      this.candidate?.educations?.length,
+      this.candidate?.projects?.length,
+      this.candidate?.languages?.length,
+      this.candidate?.resumeId,
+      this.candidate?.imageId
+    ];
+
+    const completed = fields.filter(field => {
+      if (typeof field === 'string') {
+        return field.trim().length > 0;
+      }
+      if (typeof field === 'number') {
+        return field > 0;
+      }
+      return field !== null && field !== undefined;
+    }).length;
+
+    this.profileStrength = Math.round((completed / fields.length) * 100);
+  }
+
+  // ---------------------------------------------------------------
+  // Resume
+  // ---------------------------------------------------------------
+  viewResume(): void {
+    this.fetchResume(blob => {
+      window.open(window.URL.createObjectURL(blob));
+    });
   }
 
   downloadResume(): void {
-    this.showToast('Downloading resume');
+    this.fetchResume(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${this.candidate?.firstName ?? 'Candidate'}_${this.candidate?.lastName ?? ''}_Resume.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+    });
   }
 
-  revealContact(): void {
-    this.contactRevealed = true;
-    this.showToast('Contact details revealed');
-  }
+  private fetchResume(onLoaded: (blob: Blob) => void): void {
+    const resumeId = this.candidate?.resumeId;
 
-  addNote(): void {
-    const text = this.newNote.trim();
-    if (!text) {
+    if (!resumeId) {
+      this.alertService.error('This candidate has not uploaded a resume.');
       return;
     }
-    this.notes.unshift({ author: 'You', timestamp: 'Just now', text });
-    this.newNote = '';
-    this.showToast('Note added');
+
+    this.authService.getResume(resumeId).subscribe({
+      next: (blob: Blob) => onLoaded(blob),
+      error: (err) => {
+        console.error(err);
+        this.alertService.error('Could not load the resume.');
+      }
+    });
   }
 
-  stageIndex(stage: PipelineStage): number {
-    return this.pipelineStages.indexOf(stage);
-  }
 
-  isStageComplete(stage: PipelineStage): boolean {
-    return this.stageIndex(stage) <= this.stageIndex(this.currentStage);
+  viewProfile (candId: number): void {
+      this.router.navigate(['/companyHome/allApplicants', candId]);
   }
 }

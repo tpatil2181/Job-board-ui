@@ -372,12 +372,19 @@ tbody tr:last-child td {
   color: #991b1b;
 }
 
-/* Scheduled */
 
-.status.scheduled {
+.status.Shortlisted {
   background: #dbeafe;
   color: #1e40af;
 }
+
+
+/* Scheduled */
+
+/* .status.scheduled {
+  background: #dbeafe;
+  color: #1e40af;
+} */
 
 /* ==============================
    WITHDRAW BUTTON
